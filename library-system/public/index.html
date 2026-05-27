@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiblioSys — Système de Gestion de Bibliothèque</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a0;
+    --rust: #a04030;
+    --teal: #2d6a6a;
+    --teal-light: #e0f0ef;
+    --alert: #c0392b;
+    --success: #27ae60;
+    --warning: #e67e22;
+    --border: rgba(13,13,13,0.15);
+    --shadow: 4px 4px 0px var(--ink);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 3px solid var(--gold);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-mark {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 900;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  header p { font-size: 12px; opacity: 0.6; font-family: 'IBM Plex Mono', monospace; }
+  .header-patterns {
+    margin-left: auto;
+    display: flex; gap: 8px;
+  }
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    min-height: calc(100vh - 87px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--cream);
+    border-right: 2px solid var(--border);
+    padding: 24px 0;
+  }
+  .nav-section { margin-bottom: 32px; }
+  .nav-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink);
+    opacity: 0.45;
+    letter-spacing: 2px;
+    padding: 0 20px;
+    margin-bottom: 8px;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%;
+    padding: 12px 20px;
+    background: none; border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    transition: background .15s;
+    text-align: left;
+  }
+  .nav-btn:hover { background: rgba(0,0,0,.05); }
+  .nav-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+  }
+  .nav-btn .icon { font-size: 18px; width: 24px; text-align: center; }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 2px solid var(--border);
+  }
+  .stat-card {
+    background: var(--paper);
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 900;
+    line-height: 1;
+  }
+  .stat-label { font-size: 11px; opacity: .55; margin-top: 4px; letter-spacing: .5px; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    padding: 32px;
+    overflow-y: auto;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .panel-sub {
+    font-size: 13px; opacity: .5;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 28px;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .card {
+    background: #fff;
+    border: 2px solid var(--ink);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .card-type {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: .4;
+    margin-bottom: 8px;
+  }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px; font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .card-meta { font-size: 12px; opacity: .6; line-height: 1.7; }
+  .card-badge {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 10px;
+    padding: 3px 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+  }
+  .badge-student { background: var(--teal-light); color: var(--teal); }
+  .badge-teacher { background: #fde8cc; color: #a0500e; }
+  .badge-available { background: #d4edda; color: var(--success); }
+  .badge-borrowed  { background: #fde8cc; color: var(--warning); }
+  .badge-overdue   { background: #fde; color: var(--alert); }
+
+  /* ── FORMS ── */
+  .form-section {
+    background: var(--cream);
+    border: 2px solid var(--border);
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field label {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    opacity: .55;
+    letter-spacing: 1px;
+  }
+  .form-field input,
+  .form-field select {
+    background: #fff;
+    border: 2px solid var(--ink);
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .form-field input:focus,
+  .form-field select:focus { border-color: var(--gold); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    transition: all .15s;
+    box-shadow: var(--shadow);
+  }
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+  .btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-gold    { background: var(--gold); color: var(--ink); }
+  .btn-teal    { background: var(--teal); color: #fff; }
+  .btn-rust    { background: var(--rust); color: #fff; }
+  .btn-sm      { padding: 6px 14px; font-size: 12px; box-shadow: 2px 2px 0 var(--ink); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    opacity: .5;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--ink);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:hover td { background: rgba(0,0,0,.025); }
+  .tx-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; opacity: .6;
+  }
+
+  /* ── NOTIFICATION PANEL ── */
+  .notif-panel {
+    background: var(--cream);
+    border-left: 2px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 87px);
+  }
+  .notif-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .notif-sub {
+    font-size: 11px; opacity: .45;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 20px;
+  }
+  .notif-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .notif-item.overdue { border-left-color: var(--alert); }
+  .notif-item.returned { border-left-color: var(--success); }
+  .notif-item.duesoon { border-left-color: var(--warning); }
+  .notif-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; opacity: .4;
+    margin-top: 6px;
+  }
+  .notif-user {
+    font-size: 11px; font-weight: 500;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    opacity: .3;
+  }
+  .empty-state .big { font-size: 40px; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+
+  /* ── TOAST ── */
+  #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; }
+  .toast {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px 20px;
+    margin-top: 8px;
+    font-size: 13px;
+    border-left: 4px solid var(--gold);
+    max-width: 340px;
+    animation: slideIn .3s ease;
+  }
+  .toast.error { border-left-color: var(--alert); }
+  .toast.success { border-left-color: var(--success); }
+  @keyframes slideIn { from { transform: translateX(110%); } to { transform: translateX(0); } }
+
+  /* ── PATTERN DIAGRAM ── */
+  .pattern-diagram {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 24px;
+    border: 2px solid var(--gold);
+  }
+  .pattern-diagram h4 { color: var(--gold); font-size: 13px; margin-bottom: 12px; }
+  .pat-line { display: flex; align-items: center; gap: 8px; }
+  .pat-box {
+    padding: 2px 10px;
+    border: 1px solid;
+    display: inline-block;
+  }
+  .pat-abstract { border-color: var(--gold-light); color: var(--gold-light); }
+  .pat-concrete { border-color: #aaa; color: #ddd; }
+  .pat-singleton { border-color: var(--rust); color: #f4a49c; }
+  .pat-connector { opacity: .4; margin: 0 4px; }
+
+  .overdue-row td { background: #fff5f5 !important; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-mark">B</div>
+  <div>
+    <h1>BiblioSys</h1>
+    <p>Système de Gestion de Bibliothèque — POO</p>
+  </div>
+  <div class="header-patterns">
+    <span class="badge">SINGLETON</span>
+    <span class="badge">FACTORY</span>
+    <span class="badge">OBSERVER</span>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR NAV -->
+  <aside class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">TABLEAU DE BORD</div>
+      <button class="nav-btn active" onclick="showPanel('dashboard')">
+        <span class="icon">📊</span> Vue d'ensemble
+      </button>
+      <button class="nav-btn" onclick="showPanel('patterns')">
+        <span class="icon">🏗</span> Patrons de conception
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">GESTION</div>
+      <button class="nav-btn" onclick="showPanel('users')">
+        <span class="icon">👥</span> Utilisateurs
+      </button>
+      <button class="nav-btn" onclick="showPanel('books')">
+        <span class="icon">📚</span> Livres
+      </button>
+      <button class="nav-btn" onclick="showPanel('borrow')">
+        <span class="icon">🔄</span> Emprunts
+      </button>
+      <button class="nav-btn" onclick="showPanel('transactions')">
+        <span class="icon">📋</span> Transactions
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">ALERTES</div>
+      <button class="nav-btn" onclick="runOverdueCheck()">
+        <span class="icon">⚠️</span> Vérifier retards
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- STATS BAR -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-card"><div class="stat-num" id="stat-users">0</div><div class="stat-label">UTILISATEURS</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-books">0</div><div class="stat-label">LIVRES TOTAL</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-available">0</div><div class="stat-label">DISPONIBLES</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-overdue" style="color:var(--alert)">0</div><div class="stat-label">EN RETARD</div></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <br>
+      <div class="panel-title">Vue d'ensemble</div>
+      <div class="panel-sub">// État actuel du système de bibliothèque</div>
+
+      <div id="dashboard-users" class="cards-grid"></div>
+      <div id="dashboard-books" class="cards-grid"></div>
+    </div>
+
+    <!-- PATRONS -->
+    <div class="panel" id="panel-patterns">
+      <br>
+      <div class="panel-title">Patrons de Conception</div>
+      <div class="panel-sub">// Architecture OOP implémentée dans ce système</div>
+
+      <div class="pattern-diagram">
+        <h4>① PATRON FACTORY — UserFactory</h4>
+        <div class="pat-line">
+          <span class="pat-box pat-abstract">«abstract» User</span>
+          <span class="pat-connector">◄────</span>
+          <span class="pat-box pat-concrete">Student</span>
+          <span class="pat-connector"> &amp; </span>
+          <span class="pat-box pat-concrete">Teacher</span>
+        </div>
+        <div style="margin-top:10px; opacity:.6; font-size:11px">
+          UserFactory.createUser('student', data) → new Student(...)<br>
+          UserFactory.createUser('teacher', data) → new Teacher(...)<br>
+          ✦ Découplage entre création et utilisation des objets
+        </div>
+      </div>
+
+      <div class="pattern-diagram">
+        <h4>② PATRON SINGLETON — LibrarySystem</h4>
+        <div class="pat-line">
+          <span class="pat-box pat-singleton">LibrarySystem</span>
+          <span class="pat-connector"> static #instance</span>
+        </div>
+        <div style="margin-top:10px; opacity:.6; font-size:11px">
+          LibrarySystem.getInstance() → toujours la même instance<br>
+          new LibrarySystem() → Error: "Utilisez getInstance()"<br>
+          ✦ Une seule source de vérité pour tout le système
+        </div>
+      </div>
+
+      <div class="pattern-diagram">
+        <h4>③ PATRON OBSERVER — NotificationService</h4>
+        <div class="pat-line">
+          <span class="pat-box pat-abstract">Observable (LibrarySystem)</span>
+          <span class="pat-connector">────►</span>
+          <span class="pat-box pat-concrete">Observer (NotificationService)</span>
+        </div>
+        <div style="margin-top:10px; opacity:.6; font-size:11px">
+          Événements : BOOK_BORROWED | BOOK_RETURNED | BOOK_OVERDUE | DUE_SOON<br>
+          notify(event, data) → tous les observers reçoivent update()<br>
+          ✦ Découplage entre le système et les notifications
+        </div>
+      </div>
+
+      <div style="background:var(--cream); border:2px solid var(--border); padding:24px; font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:2">
+        <strong style="font-family:'Playfair Display',serif; font-size:16px">Hiérarchie de classes</strong><br><br>
+        User (abstract)<br>
+        &nbsp;├─ Student (getMaxBooks → 3)<br>
+        &nbsp;└─ Teacher (getMaxBooks → 10)<br><br>
+        Observable<br>
+        &nbsp;└─ LibrarySystem [SINGLETON]<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;├─ users: Map&lt;id, User&gt;<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;├─ books: Map&lt;id, Book&gt;<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;└─ transactions: Map&lt;id, BorrowTransaction&gt;<br><br>
+        Observer<br>
+        &nbsp;└─ NotificationService<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;└─ log: Array&lt;Notification&gt;
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="panel" id="panel-users">
+      <br>
+      <div class="panel-title">Gestion des Utilisateurs</div>
+      <div class="panel-sub">// FACTORY pattern — UserFactory.createUser()</div>
+
+      <div class="form-section">
+        <div class="form-title">➕ Ajouter un utilisateur</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>TYPE</label>
+            <select id="u-type" onchange="toggleUserFields()">
+              <option value="student">Étudiant</option>
+              <option value="teacher">Enseignant</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>NOM COMPLET</label>
+            <input type="text" id="u-name" placeholder="ex: Fatou Diallo">
+          </div>
+          <div class="form-field">
+            <label>EMAIL</label>
+            <input type="email" id="u-email" placeholder="ex: fatou@ucad.sn">
+          </div>
+          <div class="form-field" id="f-studentId">
+            <label>NUMÉRO ÉTUDIANT</label>
+            <input type="text" id="u-studentId" placeholder="ex: ETU-2024-001">
+          </div>
+          <div class="form-field" id="f-employeeId" style="display:none">
+            <label>MATRICULE</label>
+            <input type="text" id="u-employeeId" placeholder="ex: PROF-001">
+          </div>
+          <div class="form-field" id="f-program">
+            <label>PROGRAMME</label>
+            <input type="text" id="u-program" placeholder="ex: Informatique L3">
+          </div>
+          <div class="form-field" id="f-department" style="display:none">
+            <label>DÉPARTEMENT</label>
+            <input type="text" id="u-department" placeholder="ex: Mathématiques">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addUser()">➕ Créer l'utilisateur</button>
+      </div>
+
+      <div id="users-list" class="cards-grid"></div>
+    </div>
+
+    <!-- BOOKS -->
+    <div class="panel" id="panel-books">
+      <br>
+      <div class="panel-title">Gestion des Livres</div>
+      <div class="panel-sub">// Catalogue de la bibliothèque</div>
+
+      <div class="form-section">
+        <div class="form-title">➕ Ajouter un livre</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>TITRE</label>
+            <input type="text" id="b-title" placeholder="ex: Le Monde de Sophie">
+          </div>
+          <div class="form-field">
+            <label>AUTEUR</label>
+            <input type="text" id="b-author" placeholder="ex: Jostein Gaarder">
+          </div>
+          <div class="form-field">
+            <label>ISBN</label>
+            <input type="text" id="b-isbn" placeholder="ex: 978-2-07-052706-7">
+          </div>
+          <div class="form-field">
+            <label>CATÉGORIE</label>
+            <select id="b-category">
+              <option>Informatique</option>
+              <option>Sciences</option>
+              <option>Littérature</option>
+              <option>Histoire</option>
+              <option>Philosophie</option>
+              <option>Mathématiques</option>
+              <option>Général</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="addBook()">➕ Ajouter le livre</button>
+      </div>
+
+      <div id="books-list" class="cards-grid"></div>
+    </div>
+
+    <!-- BORROW -->
+    <div class="panel" id="panel-borrow">
+      <br>
+      <div class="panel-title">Emprunts & Retours</div>
+      <div class="panel-sub">// OBSERVER pattern — notifications automatiques</div>
+
+      <div class="form-section">
+        <div class="form-title">📤 Emprunter un livre</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>UTILISATEUR</label>
+            <select id="borrow-user"></select>
+          </div>
+          <div class="form-field">
+            <label>LIVRE DISPONIBLE</label>
+            <select id="borrow-book"></select>
+          </div>
+          <div class="form-field">
+            <label>DURÉE (JOURS)</label>
+            <input type="number" id="borrow-days" value="14" min="1" max="60">
+          </div>
+        </div>
+        <button class="btn btn-teal" onclick="borrowBook()">📤 Emprunter</button>
+      </div>
+
+      <div class="form-section">
+        <div class="form-title">📥 Retourner un livre</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>TRANSACTION</label>
+            <select id="return-tx"></select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px">
+          <button class="btn btn-rust" onclick="returnBook()">📥 Retourner</button>
+          <button class="btn btn-primary" onclick="simulateOverdue()" title="Simule un retard pour voir les notifications">⚠️ Simuler retard</button>
+        </div>
+      </div>
+
+      <div id="active-borrows"></div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="panel" id="panel-transactions">
+      <br>
+      <div class="panel-title">Historique des Transactions</div>
+      <div class="panel-sub">// BorrowTransaction — toutes les opérations d'emprunt</div>
+      <div class="table-wrap">
+        <table id="transactions-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>UTILISATEUR</th>
+              <th>LIVRE</th>
+              <th>EMPRUNTÉ LE</th>
+              <th>ÉCHÉANCE</th>
+              <th>STATUT</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- NOTIFICATION PANEL -->
+  <aside class="notif-panel">
+    <h3>Notifications</h3>
+    <p class="notif-sub">// Observer pattern events</p>
+    <div id="notif-list">
+      <div class="empty-state">
+        <div class="big">🔔</div>
+        <p>Les notifications apparaissent ici automatiquement</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="toast-container"></div>
+
+<script type="module">
+// ============================================================
+//  CLASSES OOP — INTÉGRÉES DANS LA PAGE
+// ============================================================
+
+// ── User (Abstract) ──────────────────────────────────────────
+class User {
+  #id; #name; #email; #borrowedBooks; #notifications;
+  constructor(id, name, email) {
+    if (new.target === User) throw new Error("User est abstraite.");
+    this.#id = id; this.#name = name; this.#email = email;
+    this.#borrowedBooks = []; this.#notifications = [];
+  }
+  get id()            { return this.#id; }
+  get name()          { return this.#name; }
+  get email()         { return this.#email; }
+  get borrowedBooks() { return [...this.#borrowedBooks]; }
+  get notifications() { return [...this.#notifications]; }
+  getMaxBooks() { throw new Error("Abstraite"); }
+  getRole()     { throw new Error("Abstraite"); }
+  addBorrowedBook(id) {
+    if (this.#borrowedBooks.length >= this.getMaxBooks())
+      throw new Error(`${this.name} a atteint la limite de ${this.getMaxBooks()} livre(s).`);
+    this.#borrowedBooks.push(id);
+  }
+  removeBorrowedBook(id) { this.#borrowedBooks = this.#borrowedBooks.filter(x => x !== id); }
+  receiveNotification(msg) { this.#notifications.push({ message: msg, date: new Date(), read: false }); }
+  toJSON() { return { id:this.#id,name:this.#name,email:this.#email,role:this.getRole(),maxBooks:this.getMaxBooks(),borrowedBooks:this.#borrowedBooks,notifications:this.#notifications }; }
+}
+
+class Student extends User {
+  #studentId; #program;
+  constructor(id,name,email,studentId,program='Licence') { super(id,name,email); this.#studentId=studentId; this.#program=program; }
+  get studentId() { return this.#studentId; }
+  get program()   { return this.#program; }
+  getMaxBooks() { return 3; }
+  getRole()     { return "Étudiant"; }
+  toJSON() { return {...super.toJSON(), studentId:this.#studentId, program:this.#program}; }
+}
+
+class Teacher extends User {
+  #employeeId; #department;
+  constructor(id,name,email,employeeId,department='Sciences') { super(id,name,email); this.#employeeId=employeeId; this.#department=department; }
+  get employeeId()  { return this.#employeeId; }
+  get department()  { return this.#department; }
+  getMaxBooks() { return 10; }
+  getRole()     { return "Enseignant"; }
+  toJSON() { return {...super.toJSON(), employeeId:this.#employeeId, department:this.#department}; }
+}
+
+// ── Book ──────────────────────────────────────────────────────
+class Book {
+  #id; #title; #author; #isbn; #category; #available; #addedAt;
+  constructor(id,title,author,isbn,category='Général') {
+    this.#id=id; this.#title=title; this.#author=author; this.#isbn=isbn;
+    this.#category=category; this.#available=true; this.#addedAt=new Date();
+  }
+  get id()        { return this.#id; }
+  get title()     { return this.#title; }
+  get author()    { return this.#author; }
+  get isbn()      { return this.#isbn; }
+  get category()  { return this.#category; }
+  get available() { return this.#available; }
+  checkout()     { if(!this.#available) throw new Error(`"${this.#title}" est déjà emprunté.`); this.#available=false; }
+  returnBook()   { this.#available=true; }
+  toJSON() { return {id:this.#id,title:this.#title,author:this.#author,isbn:this.#isbn,category:this.#category,available:this.#available}; }
+}
+
+// ── BorrowTransaction ─────────────────────────────────────────
+class BorrowTransaction {
+  #id; #userId; #bookId; #borrowDate; #dueDate; #returnDate; #isOverdue;
+  constructor(id,userId,bookId,days=14) {
+    this.#id=id; this.#userId=userId; this.#bookId=bookId;
+    this.#borrowDate=new Date();
+    this.#dueDate=new Date(Date.now()+days*86400000);
+    this.#returnDate=null; this.#isOverdue=false;
+  }
+  get id()         { return this.#id; }
+  get userId()     { return this.#userId; }
+  get bookId()     { return this.#bookId; }
+  get borrowDate() { return this.#borrowDate; }
+  get dueDate()    { return this.#dueDate; }
+  get returnDate() { return this.#returnDate; }
+  get isReturned() { return this.#returnDate !== null; }
+  get isOverdue()  { return this.#isOverdue; }
+  completeReturn() { this.#returnDate=new Date(); this.#isOverdue=false; }
+  checkOverdue()   { if(!this.isReturned && new Date()>this.#dueDate){ this.#isOverdue=true; return true; } return false; }
+  simulateOverdue(){ this.#dueDate=new Date(Date.now()-86400000); this.#isOverdue=true; }
+  getDaysRemaining(){ if(this.isReturned) return 0; return Math.ceil((this.#dueDate-new Date())/86400000); }
+  toJSON() { return {id:this.#id,userId:this.#userId,bookId:this.#bookId,borrowDate:this.#borrowDate,dueDate:this.#dueDate,returnDate:this.#returnDate,isReturned:this.isReturned,isOverdue:this.#isOverdue,daysRemaining:this.getDaysRemaining()}; }
+}
+
+// ── PATRON FACTORY ────────────────────────────────────────────
+class UserFactory {
+  static #counter = 1;
+  static resetCounter() { UserFactory.#counter=1; }
+  static createUser(type, data) {
+    const id = `USR-${String(UserFactory.#counter++).padStart(4,'0')}`;
+    switch(type.toLowerCase()) {
+      case 'student': case 'etudiant':
+        if(!data.studentId) throw new Error("studentId requis.");
+        return new Student(id,data.name,data.email,data.studentId,data.program);
+      case 'teacher': case 'enseignant':
+        if(!data.employeeId) throw new Error("employeeId requis.");
+        return new Teacher(id,data.name,data.email,data.employeeId,data.department);
+      default: throw new Error(`Type inconnu: "${type}"`);
+    }
+  }
+}
+
+// ── PATRON OBSERVER ───────────────────────────────────────────
+class Observable {
+  constructor() { this._observers = new Map(); }
+  subscribe(evt, obs) { if(!this._observers.has(evt)) this._observers.set(evt,[]); this._observers.get(evt).push(obs); }
+  notify(evt, data) { (this._observers.get(evt)||[]).forEach(o=>o.update(evt,data)); }
+}
+class Observer { update(evt,data){} }
+class NotificationService extends Observer {
+  #log = [];
+  get log() { return [...this.#log]; }
+  update(evt, data) {
+    this.#log.push({eventType:evt, data, timestamp:new Date()});
+    const {user,book,transaction} = data;
+    let msg = '';
+    if(evt==='BOOK_BORROWED') msg=`📚 Vous avez emprunté "${book.title}". À rendre avant le ${transaction.dueDate.toLocaleDateString('fr-FR')}.`;
+    else if(evt==='BOOK_RETURNED') msg=`✅ Retour confirmé de "${book.title}". Merci !`;
+    else if(evt==='BOOK_OVERDUE') msg=`⚠️ RETARD : "${book.title}" aurait dû être rendu le ${transaction.dueDate.toLocaleDateString('fr-FR')}.`;
+    else if(evt==='DUE_SOON') msg=`🔔 Rappel : "${book.title}" doit être rendu dans ${transaction.getDaysRemaining()} jour(s).`;
+    user.receiveNotification(msg);
+    window.dispatchEvent(new CustomEvent('library-notification',{detail:{eventType:evt,user,book,message:msg,timestamp:new Date()}}));
+  }
+}
+
+// ── PATRON SINGLETON ─────────────────────────────────────────
+class LibrarySystem extends Observable {
+  static #inst = null;
+  #users = new Map(); #books = new Map(); #transactions = new Map();
+  #bkCnt = 1; #txCnt = 1; #ns;
+  constructor() {
+    super();
+    if(LibrarySystem.#inst) throw new Error("Singleton — utilisez getInstance()");
+    this.#ns = new NotificationService();
+    ['BOOK_BORROWED','BOOK_RETURNED','BOOK_OVERDUE','DUE_SOON'].forEach(e=>this.subscribe(e,this.#ns));
+  }
+  static getInstance() { if(!LibrarySystem.#inst) LibrarySystem.#inst=new LibrarySystem(); return LibrarySystem.#inst; }
+  static resetInstance() { LibrarySystem.#inst=null; UserFactory.resetCounter(); }
+  get notificationLog() { return this.#ns.log; }
+
+  addUser(type,data) {
+    const u=UserFactory.createUser(type,data);
+    if([...this.#users.values()].some(x=>x.email===u.email)) throw new Error(`Email "${u.email}" déjà utilisé.`);
+    this.#users.set(u.id,u); return u;
+  }
+  getUser(id) { const u=this.#users.get(id); if(!u) throw new Error(`Utilisateur "${id}" introuvable.`); return u; }
+  getAllUsers() { return [...this.#users.values()]; }
+
+  addBook(title,author,isbn,category) {
+    if([...this.#books.values()].some(b=>b.isbn===isbn)) throw new Error(`ISBN "${isbn}" existe déjà.`);
+    const id=`BK-${String(this.#bkCnt++).padStart(4,'0')}`;
+    const b=new Book(id,title,author,isbn,category); this.#books.set(id,b); return b;
+  }
+  getBook(id) { const b=this.#books.get(id); if(!b) throw new Error(`Livre "${id}" introuvable.`); return b; }
+  getAllBooks() { return [...this.#books.values()]; }
+  getAvailableBooks() { return [...this.#books.values()].filter(b=>b.available); }
+
+  borrowBook(userId,bookId,days=14) {
+    const user=this.getUser(userId), book=this.getBook(bookId);
+    book.checkout(); user.addBorrowedBook(bookId);
+    const id=`TX-${String(this.#txCnt++).padStart(5,'0')}`;
+    const tx=new BorrowTransaction(id,userId,bookId,days);
+    this.#transactions.set(id,tx);
+    this.notify('BOOK_BORROWED',{user,book,transaction:tx}); return tx;
+  }
+  returnBook(txId) {
+    const tx=this.#transactions.get(txId); if(!tx) throw new Error("Transaction introuvable.");
+    if(tx.isReturned) throw new Error("Déjà retourné.");
+    const user=this.getUser(tx.userId), book=this.getBook(tx.bookId);
+    tx.completeReturn(); book.returnBook(); user.removeBorrowedBook(book.id);
+    this.notify('BOOK_RETURNED',{user,book,transaction:tx}); return tx;
+  }
+  getAllTransactions() { return [...this.#transactions.values()]; }
+  getActiveTransactions() { return [...this.#transactions.values()].filter(t=>!t.isReturned); }
+
+  simulateOverdue(txId) {
+    const tx=this.#transactions.get(txId); if(!tx) throw new Error("Transaction introuvable.");
+    tx.simulateOverdue();
+    const user=this.getUser(tx.userId), book=this.getBook(tx.bookId);
+    this.notify('BOOK_OVERDUE',{user,book,transaction:tx}); return tx;
+  }
+  checkOverdues() {
+    const res=[];
+    this.getActiveTransactions().forEach(tx=>{
+      if(tx.checkOverdue()){
+        const user=this.getUser(tx.userId),book=this.getBook(tx.bookId);
+        this.notify('BOOK_OVERDUE',{user,book,transaction:tx});
+        res.push({tx,user,book});
+      }
+    }); return res;
+  }
+  getStats() {
+    const txA=this.getActiveTransactions();
+    return {
+      totalUsers:this.#users.size, totalBooks:this.#books.size,
+      availableBooks:this.getAvailableBooks().length,
+      borrowedBooks:txA.length, totalTransactions:this.getAllTransactions().length,
+      overdueBooks:txA.filter(t=>t.isOverdue).length,
+      students:[...this.#users.values()].filter(u=>u.getRole()==='Étudiant').length,
+      teachers:[...this.#users.values()].filter(u=>u.getRole()==='Enseignant').length,
+    };
+  }
+}
+
+// ============================================================
+//  UI CONTROLLER
+// ============================================================
+const lib = LibrarySystem.getInstance();
+window.lib = lib; // pour debug console
+
+// Pré-remplir avec des données de démo
+function loadDemoData() {
+  try {
+    lib.addUser('student', {name:'Aminata Diallo',email:'aminata@ucad.sn',studentId:'ETU-2024-001',program:'Informatique L3'});
+    lib.addUser('student', {name:'Moussa Ndiaye',email:'moussa@ucad.sn',studentId:'ETU-2024-002',program:'Mathématiques M1'});
+    lib.addUser('teacher', {name:'Prof. Ibrahima Fall',email:'ifall@ucad.sn',employeeId:'PROF-001',department:'Informatique'});
+
+    lib.addBook('Algorithmes et Structures de Données','Thomas Cormen','978-0-262-03384-8','Informatique');
+    lib.addBook('Le Petit Prince','Antoine de Saint-Exupéry','978-2-07-040850-4','Littérature');
+    lib.addBook('Introduction à Python','Mark Lutz','978-1-449-35573-9','Informatique');
+    lib.addBook('Philosophie des Sciences','Karl Popper','978-2-07-032395-5','Philosophie');
+    lib.addBook('Analyse Mathématique T.1','Walter Rudin','978-0-07-054235-8','Mathématiques');
+  } catch(e) { /* déjà chargé */ }
+}
+loadDemoData();
+refreshAll();
+
+// ── Notifications Listener ────────────────────────────────────
+window.addEventListener('library-notification', (e) => {
+  const {eventType, user, book, message, timestamp} = e.detail;
+  const list = document.getElementById('notif-list');
+  const empty = list.querySelector('.empty-state');
+  if(empty) list.innerHTML = '';
+
+  const div = document.createElement('div');
+  let cls = 'notif-item';
+  if(eventType==='BOOK_OVERDUE') cls+=' overdue';
+  else if(eventType==='BOOK_RETURNED') cls+=' returned';
+  else if(eventType==='DUE_SOON') cls+=' duesoon';
+  div.className = cls;
+  div.innerHTML = `
+    <div class="notif-user">→ ${user.name} (${user.getRole()})</div>
+    <div>${message}</div>
+    <div class="notif-meta">${timestamp.toLocaleTimeString('fr-FR')} — ${eventType}</div>
+  `;
+  list.prepend(div);
+  updateStats();
+});
+
+// ── Navigation ────────────────────────────────────────────────
+window.showPanel = function(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  refreshPanel(id);
+}
+
+function refreshPanel(id) {
+  if(id==='users') renderUsers();
+  if(id==='books') renderBooks();
+  if(id==='borrow') { renderBorrowSelects(); renderActiveBorrows(); }
+  if(id==='transactions') renderTransactions();
+  if(id==='dashboard') renderDashboard();
+}
+
+function refreshAll() {
+  updateStats();
+  renderDashboard();
+}
+
+// ── Stats ─────────────────────────────────────────────────────
+function updateStats() {
+  const s = lib.getStats();
+  document.getElementById('stat-users').textContent = s.totalUsers;
+  document.getElementById('stat-books').textContent = s.totalBooks;
+  document.getElementById('stat-available').textContent = s.availableBooks;
+  document.getElementById('stat-overdue').textContent = s.overdueBooks;
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+function renderDashboard() {
+  const dbu = document.getElementById('dashboard-users');
+  const dbb = document.getElementById('dashboard-books');
+  dbu.innerHTML = lib.getAllUsers().map(u => userCard(u)).join('');
+  dbb.innerHTML = lib.getAllBooks().map(b => bookCard(b)).join('');
+  updateStats();
+}
+
+// ── Users ─────────────────────────────────────────────────────
+window.toggleUserFields = function() {
+  const t = document.getElementById('u-type').value;
+  document.getElementById('f-studentId').style.display = t==='student'?'':'none';
+  document.getElementById('f-program').style.display    = t==='student'?'':'none';
+  document.getElementById('f-employeeId').style.display = t==='teacher'?'':'none';
+  document.getElementById('f-department').style.display = t==='teacher'?'':'none';
+}
+
+window.addUser = function() {
+  try {
+    const type = document.getElementById('u-type').value;
+    const data = {
+      name: document.getElementById('u-name').value.trim(),
+      email: document.getElementById('u-email').value.trim(),
+      studentId: document.getElementById('u-studentId').value.trim(),
+      employeeId: document.getElementById('u-employeeId').value.trim(),
+      program: document.getElementById('u-program').value.trim(),
+      department: document.getElementById('u-department').value.trim(),
+    };
+    if(!data.name || !data.email) { toast('Nom et email requis.','error'); return; }
+    const user = lib.addUser(type, data);
+    toast(`✅ ${user.getRole()} "${user.name}" ajouté (${user.id})`,'success');
+    renderUsers(); updateStats();
+    document.getElementById('u-name').value='';
+    document.getElementById('u-email').value='';
+    document.getElementById('u-studentId').value='';
+    document.getElementById('u-employeeId').value='';
+    document.getElementById('u-program').value='';
+    document.getElementById('u-department').value='';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function renderUsers() {
+  document.getElementById('users-list').innerHTML = lib.getAllUsers().map(u => userCard(u)).join('');
+}
+
+function userCard(u) {
+  const bClass = u.getRole()==='Étudiant' ? 'badge-student' : 'badge-teacher';
+  const extra  = u.getRole()==='Étudiant'
+    ? `Programme : ${u.program || '—'}<br>N° : ${u.studentId || '—'}`
+    : `Département : ${u.department || '—'}<br>Matricule : ${u.employeeId || '—'}`;
+  const bCount = u.borrowedBooks.length;
+  return `
+  <div class="card">
+    <span class="card-badge ${bClass}">${u.getRole()}</span>
+    <div class="card-type">${u.id}</div>
+    <div class="card-name">${u.name}</div>
+    <div class="card-meta">
+      ${u.email}<br>
+      ${extra}<br>
+      📚 ${bCount}/${u.getMaxBooks()} livre(s)
+    </div>
+  </div>`;
+}
+
+// ── Books ─────────────────────────────────────────────────────
+window.addBook = function() {
+  try {
+    const title    = document.getElementById('b-title').value.trim();
+    const author   = document.getElementById('b-author').value.trim();
+    const isbn     = document.getElementById('b-isbn').value.trim();
+    const category = document.getElementById('b-category').value;
+    if(!title || !author || !isbn) { toast('Titre, auteur et ISBN requis.','error'); return; }
+    const book = lib.addBook(title, author, isbn, category);
+    toast(`✅ Livre "${book.title}" ajouté (${book.id})`,'success');
+    renderBooks(); updateStats();
+    document.getElementById('b-title').value='';
+    document.getElementById('b-author').value='';
+    document.getElementById('b-isbn').value='';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function renderBooks() {
+  document.getElementById('books-list').innerHTML = lib.getAllBooks().map(b => bookCard(b)).join('');
+}
+
+function bookCard(b) {
+  const bCls = b.available ? 'badge-available' : 'badge-borrowed';
+  const bTxt = b.available ? 'DISPONIBLE' : 'EMPRUNTÉ';
+  return `
+  <div class="card">
+    <span class="card-badge ${bCls}">${bTxt}</span>
+    <div class="card-type">${b.id} · ${b.category}</div>
+    <div class="card-name">${b.title}</div>
+    <div class="card-meta">
+      ${b.author}<br>
+      ISBN : ${b.isbn}
+    </div>
+  </div>`;
+}
+
+// ── Borrow ────────────────────────────────────────────────────
+function renderBorrowSelects() {
+  const us = document.getElementById('borrow-user');
+  const bs = document.getElementById('borrow-book');
+  const ts = document.getElementById('return-tx');
+
+  us.innerHTML = lib.getAllUsers().map(u => `<option value="${u.id}">${u.name} (${u.getRole()})</option>`).join('');
+  bs.innerHTML = lib.getAvailableBooks().map(b => `<option value="${b.id}">[${b.id}] ${b.title}</option>`).join('');
+  if(bs.options.length===0) bs.innerHTML = '<option disabled>Aucun livre disponible</option>';
+
+  const active = lib.getActiveTransactions();
+  ts.innerHTML = active.length
+    ? active.map(tx => { const u=lib.getUser(tx.userId); const bk=lib.getBook(tx.bookId); return `<option value="${tx.id}">${tx.id} · ${u.name} → "${bk.title}"</option>`; }).join('')
+    : '<option disabled>Aucun emprunt actif</option>';
+}
+
+function renderActiveBorrows() {
+  const c = document.getElementById('active-borrows');
+  const active = lib.getActiveTransactions();
+  if(!active.length) { c.innerHTML = '<div class="empty-state"><div class="big">📭</div><p>Aucun emprunt actif</p></div>'; return; }
+  c.innerHTML = `
+  <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:16px">Emprunts actifs</div>
+  <div class="cards-grid">
+    ${active.map(tx => {
+      const u = lib.getUser(tx.userId);
+      const b = lib.getBook(tx.bookId);
+      const days = tx.getDaysRemaining();
+      const overdue = tx.isOverdue;
+      return `
+      <div class="card" style="${overdue ? 'border-color:var(--alert);' : ''}">
+        <span class="card-badge ${overdue ? 'badge-overdue' : 'badge-borrowed'}">${overdue ? 'RETARD !' : days+'j restants'}</span>
+        <div class="card-type">${tx.id}</div>
+        <div class="card-name">${b.title}</div>
+        <div class="card-meta">
+          👤 ${u.name}<br>
+          📅 Échéance : ${tx.dueDate.toLocaleDateString('fr-FR')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+window.borrowBook = function() {
+  try {
+    const uid  = document.getElementById('borrow-user').value;
+    const bid  = document.getElementById('borrow-book').value;
+    const days = parseInt(document.getElementById('borrow-days').value) || 14;
+    if(!uid || !bid) { toast('Sélectionnez un utilisateur et un livre.','error'); return; }
+    const tx = lib.borrowBook(uid, bid, days);
+    toast(`✅ Emprunt enregistré — ${tx.id}`,'success');
+    renderBorrowSelects(); renderActiveBorrows(); updateStats();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+window.returnBook = function() {
+  try {
+    const txId = document.getElementById('return-tx').value;
+    if(!txId) { toast('Sélectionnez une transaction.','error'); return; }
+    lib.returnBook(txId);
+    toast(`✅ Retour enregistré — ${txId}`,'success');
+    renderBorrowSelects(); renderActiveBorrows(); updateStats();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+window.simulateOverdue = function() {
+  try {
+    const txId = document.getElementById('return-tx').value;
+    if(!txId) { toast('Sélectionnez une transaction active.','error'); return; }
+    lib.simulateOverdue(txId);
+    toast(`⚠️ Retard simulé pour ${txId}`,'');
+    renderActiveBorrows(); updateStats();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Transactions ──────────────────────────────────────────────
+function renderTransactions() {
+  const tbody = document.getElementById('transactions-body');
+  const txs   = lib.getAllTransactions().reverse();
+  if(!txs.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;opacity:.4">Aucune transaction</td></tr>'; return; }
+  tbody.innerHTML = txs.map(tx => {
+    const u = lib.getUser(tx.userId);
+    const b = lib.getBook(tx.bookId);
+    let status, sc;
+    if(tx.isReturned)    { status='✅ Rendu';       sc='color:var(--success)'; }
+    else if(tx.isOverdue){ status='⚠️ En retard';   sc='color:var(--alert);font-weight:600'; }
+    else                 { status=`📅 ${tx.getDaysRemaining()}j restants`; sc=''; }
+    return `<tr class="${tx.isOverdue&&!tx.isReturned?'overdue-row':''}">
+      <td class="tx-id">${tx.id}</td>
+      <td>${u.name}</td>
+      <td>${b.title}</td>
+      <td>${tx.borrowDate.toLocaleDateString('fr-FR')}</td>
+      <td>${tx.dueDate.toLocaleDateString('fr-FR')}</td>
+      <td style="${sc}">${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Overdue Check ─────────────────────────────────────────────
+window.runOverdueCheck = function() {
+  const res = lib.checkOverdues();
+  if(res.length===0) toast('✅ Aucun retard détecté actuellement','success');
+  else toast(`⚠️ ${res.length} livre(s) en retard détecté(s) — notifications envoyées`,'' );
+  updateStats();
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function toast(msg, type='') {
+  const c = document.getElementById('toast-container');
+  const d = document.createElement('div');
+  d.className = `toast ${type}`;
+  d.textContent = msg;
+  c.appendChild(d);
+  setTimeout(() => d.remove(), 4000);
+}
+</script>
+</body>
+</html>

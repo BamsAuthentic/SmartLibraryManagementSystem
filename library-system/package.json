@@ -1,0 +1,15 @@
+{
+  "name": "bibliosys",
+  "version": "1.0.0",
+  "description": "Système de gestion de bibliothèque — POO avec patrons de conception (Factory, Singleton, Observer)",
+  "type": "module",
+  "scripts": {
+    "start":   "node src/main.js",
+    "test":    "node src/tests/library.test.js",
+    "demo":    "node src/demo.js",
+    "web":     "npx serve public -p 3000"
+  },
+  "keywords": ["POO", "design-patterns", "library", "factory", "singleton", "observer"],
+  "author": "BiblioSys",
+  "license": "MIT"
+}
